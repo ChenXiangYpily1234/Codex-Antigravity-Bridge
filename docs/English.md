@@ -1,16 +1,45 @@
 # Codex ↔ Antigravity Bridge
 
-**Let Codex investigate a bug and Antigravity ship the fix. Or swap roles.**
+**Two coding harnesses, one project. Put both subscriptions to work from either chat.**
 
-Delegate work, track progress and get test results in the chat where you started. Bridge connects both CLIs through local MCP. Use your existing subscriptions or connect a third-party API.
+Call **Antigravity from Codex** using your Antigravity allowance, or **Codex from Antigravity** using your Codex allowance. Eligible signed-in subscriptions need no extra API key.
+
+Bridge connects both coding harnesses through local MCP. Compare plans, request a second review or hand off an entire task. Each harness uses its own tools to edit the project and run commands, then returns results to your chat. Third-party APIs are optional.
+
+> Each account covers its own steps, including planning and review. Allowances stay separate. Bridge cannot pool or transfer credits and does not switch accounts automatically when a limit is reached.
 
 [简体中文](../README.md) · **English**　 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![MIT](https://img.shields.io/badge/License-MIT-16a085)](../LICENSE)
 
 [Copy an install prompt](#install) · [Try both directions](#verify) · [Manual setup](#manual) · [Subscriptions and APIs](#providers)
 
-![Codex delegates a routing review to Antigravity, which asks Codex to run regression tests](./codex-bridge-demo.gif)
+![Delegate the CSV interface to Antigravity and the export endpoint to Codex](./codex-bridge-demo.gif)
 
-*Illustrated workflow · What happens when a request targets Codex but specifies an Antigravity model? Trace the code, then reverse the handoff to run the tests.*
+*Illustration · Two ways to delegate parts of one CSV export feature. Either harness can take either role.*
+
+## One feature across two harnesses
+
+Suppose an orders page needs CSV export. Agree on `GET /api/orders/export` and reuse the order list filters. Try either handoff or use both.
+
+**From Codex to Antigravity** · `agy` works in the project using your Antigravity account.
+
+```text
+Use antigravity_execute to delegate the CSV export UI to Antigravity. Reuse the existing button and request components. Pass the current filters to GET /api/orders/export, prevent double clicks during download and show a permission message on 403. Limit edits to the frontend and its tests. Run them and report the changes and results.
+```
+
+**From Antigravity to Codex** · `codex app-server` works in the same project using your Codex account.
+
+```text
+Use codex_execute to have Codex implement GET /api/orders/export. Reuse order filters and access controls. Handle commas, quotes and newlines. Limit changes to the backend. Add tests for unauthorized access, empty results and CSV escaping. Report changed files, test commands and exit codes.
+```
+
+Prefer one chat? Have your current assistant handle its part and delegate the rest. The agents share project files and keep separate conversations. Include the interface contract and edit scope in each handoff.
+
+| Workflow | Codex leads | Antigravity leads |
+| --- | --- | --- |
+| Discuss | Two models discuss, model B reviews the patch | Same |
+| Lead plans | Codex plans → Antigravity edits | Antigravity plans → Codex edits |
+| Delegate planning | Antigravity plans → Codex edits | Codex plans → Antigravity edits |
+| Skip planning | Antigravity executes | Codex executes |
 
 <a id="install"></a>
 
@@ -48,7 +77,7 @@ Repository https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge
 
 <a id="verify"></a>
 
-## Can a conflicting model send work to the wrong CLI?
+## Verify both directions after setup
 
 Open this repository in both clients. Send one prompt in each direction.
 
@@ -65,21 +94,6 @@ Use codex_start_task with target="codex" and the absolute repository path as cwd
 ```
 
 **Check the evidence.** `_resolve_effective_request` in [client.py](../codex_mcp/client.py) raises `ValueError` before either CLI starts. The [regression test](../tests/test_bidirectional.py) checks `launch.assert_not_called()`. All eight tests passed locally on Python 3.12. Check both clients’ tool calls and the job receipt separately to verify live delegation.
-
-## Try one bug with two agents
-
-Imagine you have narrowed a failure down to pagination. Give Codex a scoped handoff:
-
-> Use `codex_plan_execute`. Inspect pagination read-only, then ask Antigravity to fix the HTTP 500 on an empty list. Limit edits to pagination and its tests. Run the existing pagination tests and report changed files, the command and its exit code.
-
-Prefer Antigravity to investigate? Ask it to use `antigravity_plan_execute`. Codex will implement and verify the fix. The local MCP server invokes the other agent’s CLI in your chosen directory. Your existing chats stay separate.
-
-| Workflow | Codex leads | Antigravity leads |
-| --- | --- | --- |
-| Discuss | Two models discuss, model B reviews the patch | Same |
-| Lead plans | Codex plans → Antigravity edits | Antigravity plans → Codex edits |
-| Delegate planning | Antigravity plans → Codex edits | Codex plans → Antigravity edits |
-| Skip planning | Antigravity executes | Codex executes |
 
 <a id="manual"></a>
 
@@ -152,4 +166,3 @@ npm run build --prefix ui
 Built on [poliucode/antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) under the [MIT license](../LICENSE). This edition adds bidirectional dispatch, host-aware direct execution and cross-client receipt lookup.
 
 **Saved a few trips between windows? Star the project ⭐** or [share your workflow](https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge/issues).
-

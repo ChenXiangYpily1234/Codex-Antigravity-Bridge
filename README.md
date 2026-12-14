@@ -1,16 +1,45 @@
 # Codex ↔ Antigravity Bridge
 
-**Codex 查 bug，反重力改代码、跑测试。想换人负责？反过来也行。**
+**一个项目，两套 Harness。无论从哪边开始，都能用上 Codex 和反重力的订阅额度。**
 
-在一个对话里分配任务、查看进度、拿回测试结果。Bridge 通过本机 MCP 调用另一端的 CLI，支持已有订阅额度，也可以接入第三方 API。
+在 **Codex** 里调用 **反重力**，用反重力的额度。在 **反重力** 里调用 **Codex**，用 Codex 的额度。两边都已登录且套餐支持时，无需额外配置 API Key。
+
+Bridge 通过本机 MCP 连接两套编程智能体运行环境（Harness）。你可以让它们分别拿出方案、互相审查，也可以把整个任务交给其中一方，让它用自己的工具读写项目、运行命令，再把结果带回当前对话。另支持第三方 API。
+
+> 共享的是调用入口。每一步使用执行该步骤的账号额度，双方独立计量。额度不能互转或合并，Bridge 也不会在用尽时自动切换账号。
 
 **简体中文** · [English](./docs/English.md)　 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![MIT](https://img.shields.io/badge/License-MIT-16a085)](LICENSE)
 
 [复制安装提示词](#install) · [试一次双向派单](#verify) · [手动安装](#manual) · [订阅与 API](#providers)
 
-![Codex 请反重力审查模型冲突，反重力请 Codex 跑回归测试](docs/codex-bridge-demo.gif)
+![从 Codex 调用反重力开发导出界面，从反重力调用 Codex 实现接口](docs/codex-bridge-demo.gif)
 
-*流程示意 · 指定 Codex 却传入反重力模型，任务会发给谁？先追踪代码，再反向派单跑测试。*
+*分工示意 · 同一个 CSV 导出功能，两个方向的调用。前后端分工可自由互换。*
+
+## 两套 Harness 怎么配合？
+
+假设订单页要加一个「导出 CSV」按钮。前后端先约定接口为 `GET /api/orders/export`，沿用订单列表的筛选参数。以下两段可以分别发给对应客户端，也可以只用其中一段。
+
+**在 Codex 里调用反重力**　由 `agy` 在项目目录中执行，使用反重力账号的可用额度。
+
+```text
+用 antigravity_execute 把订单导出界面交给反重力。复用现有按钮和请求组件，把当前筛选条件传给 GET /api/orders/export。下载期间防止重复点击，遇到 403 显示权限提示。只改前端和相关测试，跑完测试把改动和结果发回来。
+```
+
+**在反重力里调用 Codex**　由 `codex app-server` 在同一项目中执行，使用 Codex 账号的可用额度。
+
+```text
+用 codex_execute 让 Codex 实现 GET /api/orders/export。复用订单列表的筛选和数据权限，正确处理含逗号、引号和换行的字段。只改后端，补上越权、空结果和 CSV 转义测试，返回修改文件、测试命令和退出码。
+```
+
+想一直留在同一个窗口？让当前助手完成自己负责的部分，只把另一部分派出去。两端通过项目文件协作，各自保留独立对话。请在任务中写清接口约定和修改范围。
+
+| 想怎么配合 | Codex 指挥 | 反重力指挥 |
+| --- | --- | --- |
+| 先商量 | 双模型讨论，执行后由模型 B 审查 | 同左 |
+| 我来规划 | Codex 规划 → 反重力执行 | 反重力规划 → Codex 执行 |
+| 对方规划 | 反重力规划 → Codex 执行 | Codex 规划 → 反重力执行 |
+| 直接动手 | 反重力直接执行 | Codex 直接执行 |
 
 <a id="install"></a>
 
@@ -48,7 +77,7 @@
 
 <a id="verify"></a>
 
-## 指定了 Codex，却传入反重力模型，任务会发给谁？
+## 安装后验证双向调用
 
 用这个仓库就能试。两端都打开仓库根目录，先让一方找证据，再让另一方验证。下面两段分别发送。
 
@@ -65,21 +94,6 @@
 ```
 
 **核对结果**　[请求校验](codex_mcp/client.py)中的 `_resolve_effective_request` 会抛出 `ValueError`。两个 CLI 都不会启动。[回归测试](tests/test_bidirectional.py)用 `launch.assert_not_called()` 验证这一点。当前版本在 Python 3.12 下本地运行 8 项测试全部通过。要确认双向调用，还要核对两个客户端的工具记录和任务回执。
-
-## 试试把同一个 bug 交给两个助手
-
-假设你已经在 Codex 里定位到一个分页问题。无需复制整段对话，直接告诉它：
-
-> 用 `codex_plan_execute`。你先只读检查分页逻辑，让反重力修复空列表返回 500 的问题。只改分页模块和相关测试。运行项目现有的分页测试，回报改了哪些文件、执行了什么命令和退出码。
-
-想让反重力负责分析？在反重力里改用 `antigravity_plan_execute`，Codex 就会接手修改和验证。两端通过本机 MCP 服务调用对方的 CLI，任务在你指定的项目目录中运行，不会接管对方已打开的聊天窗口。
-
-| 想怎么配合 | Codex 指挥 | 反重力指挥 |
-| --- | --- | --- |
-| 先商量 | 双模型讨论，执行后由模型 B 审查 | 同左 |
-| 我来规划 | Codex 规划 → 反重力执行 | 反重力规划 → Codex 执行 |
-| 对方规划 | 反重力规划 → Codex 执行 | Codex 规划 → 反重力执行 |
-| 直接动手 | 反重力直接执行 | Codex 直接执行 |
 
 <a id="manual"></a>
 
@@ -152,4 +166,3 @@ npm run build --prefix ui
 基于 [poliucode/antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) 扩展，沿用 [MIT 许可证](LICENSE)。这个版本增加了双向派单、按指挥方切换的直接执行模式和跨端回执查询。
 
 **如果它帮你省下了在两个窗口之间来回复制的时间，欢迎点个 Star ⭐**　也欢迎在 [Issues](https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge/issues) 分享你最常用的分工方式。
-
