@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antigravity-codex-mcp"
+version = "3.4.1"
+description = "Zero-dependency local OpenAI Codex MCP server & live Frosted Graphite MCP App monitor for Google Antigravity Orchestrator."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["mcp", "mcp-server", "mcp-apps", "openai-codex", "antigravity", "orchestrator"]
+
+[project.urls]
+Homepage = "https://github.com/ChenXiangYpily1234/antigravity-codex-bridge"
+Repository = "https://github.com/ChenXiangYpily1234/antigravity-codex-bridge"
+Issues = "https://github.com/ChenXiangYpily1234/antigravity-codex-bridge/issues"
+
+[tool.setuptools]
+packages = ["codex_mcp", "codex_mcp._ui"]
+py-modules = ["run_server", "codex_client", "monitor_web"]
+
+[tool.setuptools.package-dir]
+"codex_mcp._ui" = "ui/dist"
+
+[tool.setuptools.package-data]
+"codex_mcp._ui" = ["*.html"]

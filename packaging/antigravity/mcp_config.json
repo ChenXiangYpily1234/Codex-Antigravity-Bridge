@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bridge": {
+      "command": "sh",
+      "args": ["${PLUGIN_ROOT}/start-mcp.sh"]
+    }
+  }
+}

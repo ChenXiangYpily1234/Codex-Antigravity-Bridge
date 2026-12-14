@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "codex-orchestrator",
+  "displayName": "模型调度台",
+  "description": "Delegate work between Antigravity and Codex in either direction, with read-only planning, workspace edits and smoke tests.",
+  "version": "3.4.1",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "用默认双模型讨论范式规划并执行这个任务。",
+    "让反重力只读规划，再由 Codex 修改代码并烟测。",
+    "让 Codex 只读规划，再由反重力修改代码并烟测。"
+  ],
+  "license": "MIT"
+}
