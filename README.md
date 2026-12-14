@@ -1,22 +1,25 @@
-# Codex Antigravity Bridge · MCP
+# Codex ↔ Antigravity Bridge
 
-**让 Codex 指挥反重力，也让反重力指挥 Codex。** 一方规划，另一方改代码、跑测试，结果回到发起任务的对话。
+**Codex 查 bug，反重力改代码、跑测试。想换人负责？反过来也行。**
 
-**可用自己的订阅额度，也支持第三方 API。**
+在一个对话里分配任务、查看进度、拿回测试结果。Bridge 通过本机 MCP 调用另一端的 CLI，支持已有订阅额度，也可以接入第三方 API。
 
 **简体中文** · [English](./docs/English.md)　 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![MIT](https://img.shields.io/badge/License-MIT-16a085)](LICENSE)
 
-![Codex-Antigravity-Bridge · Codex → Antigravity → Codex · 1+11 = 12](docs/codex-bridge-demo.gif)
+[复制安装提示词](#install) · [试一次双向派单](#verify) · [手动安装](#manual) · [订阅与 API](#providers)
 
-*真实 MCP 任务回放，时间经过压缩。Codex 和反重力各派出一次 `1+11`，两次都收到 `12`。*
+![Codex 请反重力审查模型冲突，反重力请 Codex 跑回归测试](docs/codex-bridge-demo.gif)
 
-> **试一试**　安装后，在 Codex 里说「让反重力用只读模式算 `1+11`，把对方的原始回答返回给我」。再到反重力里把接收方换成 Codex。
+*流程示意 · 指定 Codex 却传入反重力模型，任务会发给谁？先追踪代码，再反向派单跑测试。*
+
+<a id="install"></a>
 
 ## 复制一段提示词，让 AI 帮你装好
 
 **任选一段，粘贴到你正在用的客户端。** 两段都会配置双向调用，只需执行一次。建议使用 macOS 或 Linux，首次登录需要你本人完成。点代码框右上角的复制按钮即可。
 
-### 复制给 Codex
+<details>
+<summary><strong>复制给 Codex（点击展开）</strong></summary>
 
 ```text
 请在这台电脑上直接安装并验证 Codex-Antigravity-Bridge，让我能从 Codex 指挥反重力，同时配置反向调用。请动手执行，不要只给我教程。
@@ -24,8 +27,10 @@
 1. 检查操作系统、Git、Python 3.11+、codex 和 agy 的版本与登录状态。缺依赖时优先用官方渠道安装。登录、提权或授权需要我操作时再提示，别索取密钥。Windows 原生环境请先说明插件的 sh 依赖，别混用 WSL 和宿主路径。
 2. 克隆到用户目录下的固定位置。已有仓库先核对来源和本地改动，只做安全的快进更新。检查安装脚本，按 README 的手动安装章节完成两端配置。先备份已有配置，只增改本项目条目，保留其他服务、模型与权限。
 3. 先用 codex mcp add 注册 antigravity_bridge，使用 Python 和 run_server.py 的绝对路径，设置独立 CODEX_SETTINGS_FILE。再用 scripts/build_plugin.py 打包，执行 agy plugin validate --strict，安装并启用 codex-orchestrator。已有同名服务或插件先检查，避免重复安装和覆盖自定义内容。
-4. 安全重载两端 MCP，别打断运行中的任务。核对 codex mcp list 和 agy plugin list，再从 Codex 调用 codex_ask，target="antigravity"，cwd 指向仓库，要求只读返回 pyproject.toml 中的项目名和版本，与你本地读取的结果比对。能访问另一个客户端时再测反向。分别报告安装位置、工具是否可见、实测结果及未验证项。若当前对话仍缓存旧工具，明确告诉我需要在哪一端新开对话。
+4. 安全重载两端 MCP，别打断运行中的任务。核对 codex mcp list 和 agy plugin list，再从 Codex 调用 codex_ask，target="antigravity"，cwd 指向仓库，请对方只读追踪 target 与 model 冲突时的处理路径，返回函数名和对应测试，并与本地源码核对。能访问另一个客户端时再测反向。分别报告安装位置、工具是否可见、实测结果及未验证项。若当前对话仍缓存旧工具，明确告诉我需要在哪一端新开对话。
 ```
+
+</details>
 
 <details>
 <summary><strong>复制给反重力 Antigravity（点击展开）</strong></summary>
@@ -36,12 +41,30 @@
 1. 检查操作系统、Git、Python 3.11+、codex 和 agy 的版本与登录状态。缺依赖时优先用官方渠道安装。登录、提权或授权需要我操作时再提示，别索取密钥。Windows 原生环境请先说明插件的 sh 依赖，别混用 WSL 和宿主路径。
 2. 克隆到用户目录下的固定位置。已有仓库先核对来源和本地改动，只做安全的快进更新。检查安装脚本，按 README 的手动安装章节完成两端配置。先备份已有配置，只增改本项目条目，保留其他服务、模型与权限。
 3. 先用 scripts/build_plugin.py 打包，执行 agy plugin validate --strict，安装并启用 codex-orchestrator。再用 codex mcp add 注册 antigravity_bridge，使用 Python 和 run_server.py 的绝对路径及独立 CODEX_SETTINGS_FILE。已有同名服务或插件先检查，避免重复安装和覆盖自定义内容。
-4. 安全重载两端 MCP，别打断运行中的任务。核对 codex mcp list 和 agy plugin list，再从反重力调用 codex_ask，target="codex"，cwd 指向仓库，要求只读返回 pyproject.toml 中的项目名和版本，与你本地读取的结果比对。能访问另一个客户端时再测反向。分别报告安装位置、工具是否可见、实测结果及未验证项。若当前对话仍缓存旧工具，明确告诉我需要在哪一端新开对话。
+4. 安全重载两端 MCP，别打断运行中的任务。核对 codex mcp list 和 agy plugin list，再从反重力调用 codex_ask，target="codex"，cwd 指向仓库，请对方只读追踪 target 与 model 冲突时的处理路径，返回函数名和对应测试，并与本地源码核对。能访问另一个客户端时再测反向。分别报告安装位置、工具是否可见、实测结果及未验证项。若当前对话仍缓存旧工具，明确告诉我需要在哪一端新开对话。
 ```
 
 </details>
 
-[跳到手动安装](#manual)
+<a id="verify"></a>
+
+## 指定了 Codex，却传入反重力模型，任务会发给谁？
+
+用这个仓库就能试。两端都打开仓库根目录，先让一方找证据，再让另一方验证。下面两段分别发送。
+
+**① 在 Codex 里，让反重力审查派单逻辑**
+
+```text
+调用 codex_ask，target="antigravity"，cwd 用本仓库绝对路径。请对方只读分析这个假设场景：codex_run_task 收到 target="codex" 和 model="antigravity/test" 时，会启动哪个 CLI？不要真的发出冲突请求。给出判断依据、函数名和对应的回归测试。
+```
+
+**② 在反重力里，让 Codex 跑回归测试**
+
+```text
+调用 codex_start_task，target="codex"，cwd 用本仓库绝对路径。让 Codex 用 Python 3.11+ 运行 python3 -B -m unittest discover -s tests -p test_bidirectional.py -v，不修改源码。用 codex_task_status 查询到结束，返回 job_id、实际执行模型、退出码和测试摘要。指出哪条断言能证明没有误派任务。若失败，保留原始报错。
+```
+
+**核对结果**　[请求校验](codex_mcp/client.py)中的 `_resolve_effective_request` 会抛出 `ValueError`。两个 CLI 都不会启动。[回归测试](tests/test_bidirectional.py)用 `launch.assert_not_called()` 验证这一点。当前版本在 Python 3.12 下本地运行 8 项测试全部通过。要确认双向调用，还要核对两个客户端的工具记录和任务回执。
 
 ## 试试把同一个 bug 交给两个助手
 
@@ -90,11 +113,7 @@ agy plugin install ./dist/antigravity/codex-orchestrator
 
 重新加载两端的 MCP 服务，打开新对话。通过反重力的 **Plugins → 模型调度台** 查看任务，或运行 `python3 monitor_web.py`，打开 [本地面板](http://127.0.0.1:8765/) 切换指挥方。已有同名服务时先检查原配置，避免重复注册。
 
-## 第一次派单，先只读
-
-在 Codex 中发送下面这句，把路径换成仓库的绝对路径。再到反重力中把目标改为 `codex`，就能验证另一个方向。
-
-> 调用 `codex_ask`，指定 `target="antigravity"` 和 `cwd="/path/to/Codex-Antigravity-Bridge"`。请对方只读查看 run_server.py，找出负责后台任务的工具名，并列出对应函数。
+## MCP 工具速查
 
 | MCP 工具 | 用途 |
 | --- | --- |
@@ -102,6 +121,8 @@ agy plugin install ./dist/antigravity/codex-orchestrator
 | `codex_run_task` / `codex_start_task` | 立即执行或后台派单 |
 | `codex_orchestrate_task` | 用 `paradigm` 选择规划方向、`debate`、`codex_execute` 或 `antigravity_execute` |
 | `codex_task_status` / `codex_cancel_task` | 按 `job_id` 等待或取消。已结束的任务可在共用本机记录的两端查询 |
+
+<a id="providers"></a>
 
 ## 用订阅额度还是第三方 API？
 
