@@ -4,7 +4,6 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
-import sqlite3
 
 from codex_mcp.git_audit import _git_root
 
@@ -41,6 +40,8 @@ class ProjectMemory:
                 result["total_count"] = 0
                 result["keys"] = []
             return result
+        import sqlite3
+
         with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=5.0)) as db:
             db.execute("PRAGMA busy_timeout = 5000")
             db.row_factory = sqlite3.Row
@@ -81,6 +82,8 @@ class ProjectMemory:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if os.name != "nt":
             os.close(os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600))
+        import sqlite3
+
         with closing(sqlite3.connect(self.path, timeout=5.0)) as db, db:
             db.execute("PRAGMA busy_timeout = 5000")
             db.execute("PRAGMA journal_mode = WAL")

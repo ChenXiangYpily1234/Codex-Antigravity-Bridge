@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 import json
+from pathlib import Path
 import os
 import sys
 import threading
@@ -580,6 +582,11 @@ def _format_tool_output(tool_name: str, data: dict[str, Any]) -> str:
     return f"{header}\n{json.dumps(compact, ensure_ascii=False, separators=(',', ':'))}"
 
 
+@lru_cache(maxsize=3)
+def _read_bundle(path: Path, inode: int, modified: int, size: int) -> str:
+    return path.read_text(encoding="utf-8")
+
+
 def _read_ui_resource(uri: str) -> str:
     uri_map = {
         CARD_URI: UI_DIST_DIR / "card.html",
@@ -589,11 +596,13 @@ def _read_ui_resource(uri: str) -> str:
     target = uri_map.get(uri)
     if target is None:
         raise LookupError(f"Unknown UI resource: {uri}")
-    if not target.is_file():
+    try:
+        stat = target.stat()
+    except FileNotFoundError:
         raise FileNotFoundError(
             f"UI bundle not found at {target}. Run `npm run build` in {UI_DIST_DIR.parent}."
         )
-    return target.read_text(encoding="utf-8")
+    return _read_bundle(target, stat.st_ino, stat.st_mtime_ns, stat.st_size)
 
 
 def _require_str(args: dict[str, Any], key: str) -> str:

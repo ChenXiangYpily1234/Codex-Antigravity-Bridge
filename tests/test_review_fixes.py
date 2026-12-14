@@ -26,6 +26,40 @@ import run_server
 
 
 class TestReviewFixes(unittest.TestCase):
+    def test_defaults_reload_and_isolate_mutable_metadata(self):
+        from codex_mcp.discovery import read_codex_defaults
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "models_cache.json").write_text('{"models":[{"slug":"m"}]}')
+            first = read_codex_defaults(root)
+            first["cached_models"]["m"]["supported_reasoning_levels"].append("low")
+            (root / "config.toml").write_text('model = "m"')
+            second = read_codex_defaults(root)
+            self.assertEqual(second["default_model"], "m")
+            self.assertEqual(second["cached_models"]["m"]["supported_reasoning_levels"], [])
+
+    def test_dashboard_reload_after_atomic_replace(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(run_server, "UI_DIST_DIR", Path(tmp)):
+            path = Path(tmp) / "dashboard.html"
+            path.write_text("one")
+            self.assertEqual(run_server._read_ui_resource(run_server.DASHBOARD_URI), "one")
+            replacement = Path(tmp) / "next"
+            replacement.write_text("two")
+            replacement.replace(path)
+            self.assertEqual(run_server._read_ui_resource(run_server.DASHBOARD_URI), "two")
+
+    def test_model_discovery_reuses_only_recent_successful_lists(self):
+        from codex_mcp.providers import _agy_models
+        with mock.patch("codex_mcp.providers.subprocess.run") as call, \
+             mock.patch("codex_mcp.providers.time.monotonic", return_value=10) as clock:
+            call.return_value.stdout = "first\tFirst"
+            self.assertIn("first", _agy_models("test-agy"))
+            _agy_models("test-agy")
+            call.assert_called_once()
+            clock.return_value = 100
+            call.return_value.stdout = "second\tSecond"
+            self.assertIn("second", _agy_models("test-agy"))
+
     def test_agent_tools_strips_secrets_from_command_env_and_blocks_dangerous_patterns(self) -> None:
         with mock.patch.dict(
             os.environ,

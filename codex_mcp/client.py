@@ -1424,7 +1424,6 @@ class CodexAppServerClient:
         cwd = os.path.abspath(os.path.expanduser(cwd))
         if not os.path.isdir(cwd):
             raise ValueError(f"Working directory does not exist: {cwd}")
-        defaults = read_codex_defaults()
         job_id = uuid.uuid4().hex[:10]
         done_event = threading.Event()
         sink = object()
@@ -1443,6 +1442,7 @@ class CodexAppServerClient:
         else:
             provider_id = "codex"
             provider_kind = "official"
+            defaults = {} if model and reasoning_effort else read_codex_defaults()
             init_model = model or defaults.get("default_model")
             init_effort = reasoning_effort or defaults.get("default_reasoning_effort")
 

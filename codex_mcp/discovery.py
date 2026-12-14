@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import glob
 import json
 import os
@@ -141,6 +142,22 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
     config_path = base / "config.toml"
     cache_path = base / "models_cache.json"
 
+    def stamp(path: Path):
+        try:
+            info = path.stat()
+            return info.st_ino, info.st_mtime_ns, info.st_size
+        except OSError:
+            return None
+
+    data = _read_defaults(config_path, cache_path, stamp(config_path), stamp(cache_path))
+    return {**data, "cached_models": {
+        name: {**model, "supported_reasoning_levels": model["supported_reasoning_levels"].copy()}
+        for name, model in data["cached_models"].items()
+    }}
+
+
+@lru_cache(maxsize=4)
+def _read_defaults(config_path: Path, cache_path: Path, config_stamp, cache_stamp) -> dict[str, Any]:
     defaults: dict[str, Any] = {
         "default_model": None,
         "default_reasoning_effort": None,
@@ -148,7 +165,7 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
         "cached_models": {},
     }
 
-    if config_path.is_file():
+    if config_stamp:
         try:
             parsed = tomllib.loads(config_path.read_text(encoding="utf-8"))
             defaults["default_model"] = parsed.get("model")
@@ -157,7 +174,7 @@ def read_codex_defaults(codex_home: Path | None = None) -> dict[str, Any]:
         except (OSError, tomllib.TOMLDecodeError):
             pass
 
-    if cache_path.is_file():
+    if cache_stamp:
         try:
             cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
             for item in cache_data.get("models", []):

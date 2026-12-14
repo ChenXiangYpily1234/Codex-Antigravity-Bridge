@@ -2326,7 +2326,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 seen_payloads.append(json.loads(req.data.decode("utf-8")))
                 return FakeSSEResponse(turn1_sse if len(seen_payloads) == 1 else turn2_sse)
 
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_urlopen):
+            with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
                 res1 = client.ask(prompt="Compare architectures", model="deepseek/deepseek-reasoner")
                 self.assertEqual(res1["status"], "completed")
                 self.assertEqual(res1["provider"], "deepseek")
@@ -2442,7 +2442,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 def __enter__(self): return self
                 def __exit__(self, *args): return False
 
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", return_value=FakeSSEResponse()):
+            with mock.patch("urllib.request.urlopen", return_value=FakeSSEResponse()):
                 ds1 = client.ask(prompt="ds 1", cwd=str(proj_a), model="deepseek/deepseek-chat", session_key="review")
                 ds2 = client.ask(prompt="ds 2", cwd=str(proj_a), model="deepseek/deepseek-chat", session_key="review")
             self.assertEqual(ds1["thread_id"], ds2["thread_id"])
@@ -2494,7 +2494,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 "base_url": "https://ht.example.com:3000/v1",
                 "api_key": "sk-secret-relay-key-9999",
             }
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", return_value=FakeModelsResp()):
+            with mock.patch("urllib.request.urlopen", return_value=FakeModelsResp()):
                 res = mgr.manage("fetch_models", provider=draft)
             self.assertEqual(res["action"], "fetch_models")
             self.assertTrue(res["ok"])
@@ -2503,7 +2503,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
 
             # Error text must mask secret key
             with mock.patch(
-                "codex_mcp.providers.urllib.request.urlopen",
+                "urllib.request.urlopen",
                 side_effect=RuntimeError("Bearer sk-secret-relay-key-9999 refused"),
             ):
                 err_res = mgr.manage("fetch_models", provider=draft)
@@ -2548,7 +2548,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 "models": ["deepseek-chat"],
             })
             mgr = ProviderManager(store=pstore)
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", return_value=FakeBalanceResp()):
+            with mock.patch("urllib.request.urlopen", return_value=FakeBalanceResp()):
                 bal = mgr.get_deepseek_balance()
             self.assertTrue(bal["available"])
             self.assertEqual(bal["balances"][0]["total_balance"], "42.50")
@@ -2730,7 +2730,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                     {"usage": {"prompt_tokens": 25, "completion_tokens": 7, "total_tokens": 32}},
                 ])
 
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_urlopen_ask):
+            with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen_ask):
                 ask_res = client.ask(prompt="Check calc.py bug", model="deepseek/deepseek-reasoner", cwd=str(repo))
             self.assertEqual(ask_res["sandbox"], "read-only")
             self.assertEqual(ask_res["tool_calls_count"], 1)
@@ -2764,7 +2764,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 ])
 
             milestones: list[tuple[str, str]] = []
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_urlopen_task):
+            with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen_task):
                 task_res = client.run_task(
                     prompt="Fix calc.add and test it",
                     cwd=str(repo),
@@ -2791,7 +2791,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                     )
                 return make_sse([{"choices": [{"delta": {"content": "Plain fallback answer."}}]}])
 
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_400_tools):
+            with mock.patch("urllib.request.urlopen", side_effect=fake_400_tools):
                 fallback_res = client.ask(prompt="Review architecture", model="deepseek/deepseek-chat", cwd=str(repo))
                 self.assertEqual(fallback_res["text"], "Plain fallback answer.")
                 with self.assertRaisesRegex(RuntimeError, "does not support OpenAI 'tools'"):
@@ -2880,7 +2880,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                     "usage": {"prompt_tokens": 20, "completion_tokens": 8, "total_tokens": 28},
                 })
 
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_json_urlopen):
+            with mock.patch("urllib.request.urlopen", side_effect=fake_json_urlopen):
                 res = client.run_task(prompt="Create out.txt", cwd=str(repo), model="relayjson/model-a")
             self.assertEqual(res["text"], "Created out.txt via non-SSE JSON response.")
             self.assertEqual((repo / "out.txt").read_text(encoding="utf-8"), "created via json")
@@ -2960,7 +2960,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                 return Resp()
 
             c1 = build_client()
-            with mock.patch("codex_mcp.providers.urllib.request.urlopen", return_value=fake_sse_reply("Turn 1 answer.")):
+            with mock.patch("urllib.request.urlopen", return_value=fake_sse_reply("Turn 1 answer.")):
                 res1 = c1.ask(prompt="Start multi-turn", cwd=str(repo), model="deepseek/deepseek-chat", session_key="persist-demo")
             c1.shutdown()
 
@@ -2973,7 +2973,7 @@ class TestThirdPartyProvidersAndDeepSeek(unittest.TestCase):
                     return fake_sse_reply("Turn 2 answer.")
 
                 # Resuming via explicit thread_id or session_key works seamlessly after restart
-                with mock.patch("codex_mcp.providers.urllib.request.urlopen", side_effect=fake_sse_followup):
+                with mock.patch("urllib.request.urlopen", side_effect=fake_sse_followup):
                     res2 = c2.ask(prompt="Continue multi-turn", cwd=str(repo), model="deepseek/deepseek-chat", session_key="persist-demo")
                 self.assertEqual(res2["thread_id"], res1["thread_id"])
                 self.assertEqual(len(seen_msgs[0]), 4)

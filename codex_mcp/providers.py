@@ -9,13 +9,10 @@ import os
 from pathlib import Path
 import re
 import shutil
-import ssl
 import subprocess
 import threading
 import time
-from typing import Any
-import urllib.error
-import urllib.request
+from typing import TYPE_CHECKING, Any
 import uuid
 
 from codex_mcp.__version__ import __version__
@@ -23,6 +20,11 @@ from codex_mcp.agent_tools import (
     _build_command_env, _terminate_process_tree, build_agent_system_prompt, execute_workspace_tool, get_tool_schemas,
 )
 from codex_mcp.settings import _lock_config_file, _write_json_atomically
+
+
+if TYPE_CHECKING:
+    import ssl
+    import urllib.request
 
 
 _PROVIDER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
@@ -35,7 +37,23 @@ def _find_agy() -> str | None:
     return shutil.which("agy") or shutil.which(str(local))
 
 
+_agy_lock = threading.Lock()
+_agy_catalog: tuple[str, float, dict[str, str]] = ("", 0, {})
+
+
 def _agy_models(executable: str) -> dict[str, str]:
+    global _agy_catalog
+    with _agy_lock:
+        path, expires, models = _agy_catalog
+        if executable == path and time.monotonic() < expires:
+            return models.copy()
+        models = _query_agy_models(executable)
+        if len(models) > 1:
+            _agy_catalog = (executable, time.monotonic() + 60, models.copy())
+        return models
+
+
+def _query_agy_models(executable: str) -> dict[str, str]:
     models = {"default": "Antigravity (CLI default)"}
     try:
         result = subprocess.run(
@@ -107,6 +125,8 @@ def resolve_api_key(raw: str | None) -> str:
 
 def _build_ssl_context(*, insecure_skip_verify: bool = False) -> ssl.SSLContext:
     """Create an SSL context compatible with enterprise CAs missing X.509 AKI under Python 3.13+."""
+    import ssl
+
     if insecure_skip_verify:
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
@@ -192,6 +212,8 @@ def _urlopen_cancelable(
     cancel_check: Callable[[], bool] | None,
     pname: str,
 ) -> Any:
+    import urllib.request
+
     if cancel_check is None:
         return urllib.request.urlopen(req, timeout=timeout, context=context)
     if cancel_check():
@@ -881,6 +903,8 @@ class ProviderManager:
     def fetch_remote_models(
         self, *, provider_id: str | None = None, draft: dict[str, Any] | None = None
     ) -> dict[str, Any]:
+        import urllib.request
+
         target, saved_id = self._resolve_probe_target(provider_id=provider_id, draft=draft, require_models=False)
         secret = ""
         started = time.monotonic()
@@ -930,6 +954,8 @@ class ProviderManager:
             }
 
     def test_connection(self, *, provider_id: str | None = None, draft: dict[str, Any] | None = None) -> dict[str, Any]:
+        import urllib.request
+
         target, saved_id = self._resolve_probe_target(provider_id=provider_id, draft=draft, require_models=True)
 
         secret = ""
@@ -1043,6 +1069,8 @@ class ProviderManager:
                 break
         if target is None:
             return {"available": False, "configured": False, "reason": "No enabled DeepSeek provider configured."}
+
+        import urllib.request
 
         secret = ""
         try:
@@ -1238,6 +1266,8 @@ class ProviderManager:
             ]
         else:
             loop_messages = list(base_messages)
+
+        import urllib.request
 
         secret = resolve_api_key(provider.get("api_key"))
         base_url = _normalize_base_url(provider.get("base_url"))
