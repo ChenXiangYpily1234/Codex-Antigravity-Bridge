@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "antigravity-codex-mcp"
 version = "3.4.1"
-description = "GravityLink connects Codex and Antigravity for bidirectional MCP delegation, with optional OpenAI-compatible providers."
+description = "Codex-Antigravity-Bridge connects Codex and Antigravity for bidirectional MCP delegation, with optional OpenAI-compatible providers."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -13,9 +13,9 @@ dependencies = []
 keywords = ["mcp", "mcp-server", "mcp-apps", "openai-codex", "antigravity", "orchestrator"]
 
 [project.urls]
-Homepage = "https://github.com/ChenXiangYpily1234/GravityLink"
-Repository = "https://github.com/ChenXiangYpily1234/GravityLink"
-Issues = "https://github.com/ChenXiangYpily1234/GravityLink/issues"
+Homepage = "https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge"
+Repository = "https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge"
+Issues = "https://github.com/ChenXiangYpily1234/Codex-Antigravity-Bridge/issues"
 
 [tool.setuptools]
 packages = ["codex_mcp", "codex_mcp._ui"]
