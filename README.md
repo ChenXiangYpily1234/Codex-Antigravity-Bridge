@@ -1,4 +1,4 @@
-# Codex ↔ Antigravity
+# AgentDuet · Codex ↔ Antigravity MCP
 
 **在 Codex 里说一句「让反重力来修」，或者反过来。** 让一个助手读代码、做计划，另一个改文件、跑测试。结果回到发起任务的对话。
 
@@ -13,8 +13,8 @@
 ### 复制给 Codex
 
 ```text
-请在这台电脑上直接安装并验证 Codex ↔ Antigravity，让我能从 Codex 指挥反重力，同时配置反向调用。请动手执行，不要只给我教程。
-仓库 https://github.com/ChenXiangYpily1234/codex-antigravity
+请在这台电脑上直接安装并验证 AgentDuet，让我能从 Codex 指挥反重力，同时配置反向调用。请动手执行，不要只给我教程。
+仓库 https://github.com/ChenXiangYpily1234/AgentDuet
 1. 检查操作系统、Git、Python 3.11+、codex 和 agy 的版本与登录状态。缺依赖时优先用官方渠道安装。登录、提权或授权需要我操作时再提示，别索取密钥。Windows 原生环境请先说明插件的 sh 依赖，别混用 WSL 和宿主路径。
 2. 克隆到用户目录下的固定位置。已有仓库先核对来源和本地改动，只做安全的快进更新。检查安装脚本，按 README 的手动安装章节完成两端配置。先备份已有配置，只增改本项目条目，保留其他服务、模型与权限。
 3. 先用 codex mcp add 注册 antigravity_bridge，使用 Python 和 run_server.py 的绝对路径，设置独立 CODEX_SETTINGS_FILE。再用 scripts/package_antigravity.py 打包，执行 agy plugin validate --strict，安装并启用 codex-orchestrator。已有同名服务或插件先检查，避免重复安装和覆盖自定义内容。
@@ -25,8 +25,8 @@
 <summary><strong>复制给反重力 Antigravity（点击展开）</strong></summary>
 
 ```text
-请在这台电脑上直接安装并验证 Codex ↔ Antigravity，让我能从反重力指挥 Codex，同时配置反向调用。请动手执行，不要只给我教程。
-仓库 https://github.com/ChenXiangYpily1234/codex-antigravity
+请在这台电脑上直接安装并验证 AgentDuet，让我能从反重力指挥 Codex，同时配置反向调用。请动手执行，不要只给我教程。
+仓库 https://github.com/ChenXiangYpily1234/AgentDuet
 1. 检查操作系统、Git、Python 3.11+、codex 和 agy 的版本与登录状态。缺依赖时优先用官方渠道安装。登录、提权或授权需要我操作时再提示，别索取密钥。Windows 原生环境请先说明插件的 sh 依赖，别混用 WSL 和宿主路径。
 2. 克隆到用户目录下的固定位置。已有仓库先核对来源和本地改动，只做安全的快进更新。检查安装脚本，按 README 的手动安装章节完成两端配置。先备份已有配置，只增改本项目条目，保留其他服务、模型与权限。
 3. 先用 scripts/package_antigravity.py 打包，执行 agy plugin validate --strict，安装并启用 codex-orchestrator。再用 codex mcp add 注册 antigravity_bridge，使用 Python 和 run_server.py 的绝对路径及独立 CODEX_SETTINGS_FILE。已有同名服务或插件先检查，避免重复安装和覆盖自定义内容。
@@ -59,8 +59,8 @@
 以下命令适用于 macOS 和 Linux。先安装 Python 3.11+、[Codex CLI](https://github.com/openai/codex) 和 [Antigravity](https://antigravity.google/)，登录两个 CLI。Python 服务只用标准库，仓库已附带构建好的面板。
 
 ```bash
-git clone https://github.com/ChenXiangYpily1234/codex-antigravity.git
-cd codex-antigravity
+git clone https://github.com/ChenXiangYpily1234/AgentDuet.git
+cd AgentDuet
 python3 --version
 codex login status
 agy models
@@ -88,7 +88,7 @@ agy plugin install ./dist/antigravity/codex-orchestrator
 
 在 Codex 中发送下面这句，把路径换成仓库的绝对路径。再到反重力中把目标改为 `codex`，就能验证另一个方向。
 
-> 调用 `codex_ask`，指定 `target="antigravity"` 和 `cwd="/path/to/codex-antigravity"`。请对方只读查看 run_server.py，找出负责后台任务的工具名，并列出对应函数。
+> 调用 `codex_ask`，指定 `target="antigravity"` 和 `cwd="/path/to/AgentDuet"`。请对方只读查看 run_server.py，找出负责后台任务的工具名，并列出对应函数。
 
 | MCP 工具 | 用途 |
 | --- | --- |
@@ -115,5 +115,5 @@ npm run build --prefix ui
 
 基于 [poliucode/antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) 扩展，沿用 [MIT 许可证](LICENSE)。这个版本增加了双向派单、按指挥方切换的直接执行模式和跨端回执查询。
 
-**如果它帮你省下了在两个窗口之间来回复制的时间，欢迎点个 Star ⭐**　也欢迎在 [Issues](https://github.com/ChenXiangYpily1234/codex-antigravity/issues) 分享你最常用的分工方式。
+**如果它帮你省下了在两个窗口之间来回复制的时间，欢迎点个 Star ⭐**　也欢迎在 [Issues](https://github.com/ChenXiangYpily1234/AgentDuet/issues) 分享你最常用的分工方式。
 

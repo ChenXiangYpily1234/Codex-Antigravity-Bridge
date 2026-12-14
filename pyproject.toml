@@ -13,9 +13,9 @@ dependencies = []
 keywords = ["mcp", "mcp-server", "mcp-apps", "openai-codex", "antigravity", "orchestrator"]
 
 [project.urls]
-Homepage = "https://github.com/ChenXiangYpily1234/codex-antigravity"
-Repository = "https://github.com/ChenXiangYpily1234/codex-antigravity"
-Issues = "https://github.com/ChenXiangYpily1234/codex-antigravity/issues"
+Homepage = "https://github.com/ChenXiangYpily1234/AgentDuet"
+Repository = "https://github.com/ChenXiangYpily1234/AgentDuet"
+Issues = "https://github.com/ChenXiangYpily1234/AgentDuet/issues"
 
 [tool.setuptools]
 packages = ["codex_mcp", "codex_mcp._ui"]
