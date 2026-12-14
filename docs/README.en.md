@@ -1,10 +1,10 @@
-# Antigravity ↔ Codex Bridge
+# Codex ↔ Antigravity
 
 **Plan in Codex. Ship the patch with Antigravity. Or swap roles.** Delegate work from either chat and get the changed files and smoke-test result back in the same conversation.
 
-[简体中文](./README.md) · **English**　 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![MIT](https://img.shields.io/badge/License-MIT-16a085)](LICENSE)
+[简体中文](../README.md) · **English**　 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB) [![MIT](https://img.shields.io/badge/License-MIT-16a085)](../LICENSE)
 
-![Antigravity and Codex exchange tasks through MCP](docs/bridge.svg)
+![Antigravity and Codex exchange tasks through MCP](./bridge.svg)
 
 ## Copy one prompt to install
 
@@ -13,8 +13,8 @@
 ### Paste into Codex
 
 ```text
-Install and verify Antigravity ↔ Codex Bridge on this machine. Start with Codex → Antigravity and configure both directions. Perform the work, not just a walkthrough.
-Repository https://github.com/ChenXiangYpily1234/antigravity-codex-bridge
+Install and verify Codex ↔ Antigravity on this machine. Start with Codex → Antigravity and configure both directions. Perform the work, not just a walkthrough.
+Repository https://github.com/ChenXiangYpily1234/codex-antigravity
 1. Check the OS, Git, Python 3.11+, codex and agy, including login status. Use official sources for missing dependencies. Pause for interactive login or elevated permissions when required. Never ask for keys. On Windows check shell compatibility and keep host and WSL paths separate.
 2. Clone into a stable user-owned directory. For an existing checkout verify the origin and local edits, then fast-forward only if safe. Inspect the scripts and follow the README manual setup. Back up existing config. Preserve other servers, models, permissions and customized plugins.
 3. Register antigravity_bridge via codex mcp add with absolute Python and run_server.py paths and a separate CODEX_SETTINGS_FILE. Then build the plugin with scripts/package_antigravity.py, validate with agy plugin validate --strict, install and enable codex-orchestrator. Avoid duplicate registrations.
@@ -25,8 +25,8 @@ Repository https://github.com/ChenXiangYpily1234/antigravity-codex-bridge
 <summary><strong>Paste into Antigravity (expand)</strong></summary>
 
 ```text
-Install and verify Antigravity ↔ Codex Bridge on this machine. Start with Antigravity → Codex and configure both directions. Perform the work, not just a walkthrough.
-Repository https://github.com/ChenXiangYpily1234/antigravity-codex-bridge
+Install and verify Codex ↔ Antigravity on this machine. Start with Antigravity → Codex and configure both directions. Perform the work, not just a walkthrough.
+Repository https://github.com/ChenXiangYpily1234/codex-antigravity
 1. Check the OS, Git, Python 3.11+, codex and agy, including login status. Use official sources for missing dependencies. Pause for interactive login or elevated permissions when required. Never ask for keys. On Windows check shell compatibility and keep host and WSL paths separate.
 2. Clone into a stable user-owned directory. For an existing checkout verify the origin and local edits, then fast-forward only if safe. Inspect the scripts and follow the README manual setup. Back up existing config. Preserve other servers, models, permissions and customized plugins.
 3. Build the plugin with scripts/package_antigravity.py, validate with agy plugin validate --strict, install and enable codex-orchestrator. Then register antigravity_bridge via codex mcp add with absolute Python and run_server.py paths and a separate CODEX_SETTINGS_FILE. Avoid duplicate registrations.
@@ -59,8 +59,8 @@ Prefer Antigravity to investigate? Ask it to use `antigravity_plan_execute`. Cod
 On macOS or Linux, install Python 3.11+, [Codex CLI](https://github.com/openai/codex) and [Antigravity](https://antigravity.google/). Sign in to both CLIs. The Python server uses the standard library and the dashboard comes prebuilt.
 
 ```bash
-git clone https://github.com/ChenXiangYpily1234/antigravity-codex-bridge.git
-cd antigravity-codex-bridge
+git clone https://github.com/ChenXiangYpily1234/codex-antigravity.git
+cd codex-antigravity
 python3 --version
 codex login status
 agy models
@@ -88,7 +88,7 @@ Reload MCP in both clients and open fresh chats. Open **Plugins → 模型调度
 
 Replace the path below, then send this to Codex. To test the other direction, ask Antigravity and set the target to `codex`.
 
-> Call `codex_ask` with `target="antigravity"` and `cwd="/path/to/antigravity-codex-bridge"`. Ask the other agent to inspect run_server.py read-only and identify the background task tool and its handler.
+> Call `codex_ask` with `target="antigravity"` and `cwd="/path/to/codex-antigravity"`. Ask the other agent to inspect run_server.py read-only and identify the background task tool and its handler.
 
 | MCP tool | Purpose |
 | --- | --- |
@@ -113,7 +113,7 @@ npm run build --prefix ui
 
 ---
 
-Built on [poliucode/antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) under the [MIT license](LICENSE). This edition adds bidirectional dispatch, host-aware direct execution and cross-client receipt lookup.
+Built on [poliucode/antigravity-codex-mcp](https://github.com/poliucode/antigravity-codex-mcp) under the [MIT license](../LICENSE). This edition adds bidirectional dispatch, host-aware direct execution and cross-client receipt lookup.
 
-**Saved a few trips between windows? Star the project ⭐** or [share your workflow](https://github.com/ChenXiangYpily1234/antigravity-codex-bridge/issues).
+**Saved a few trips between windows? Star the project ⭐** or [share your workflow](https://github.com/ChenXiangYpily1234/codex-antigravity/issues).
 

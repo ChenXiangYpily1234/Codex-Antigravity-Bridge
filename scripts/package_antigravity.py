@@ -9,7 +9,7 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "packaging" / "antigravity"
+TEMPLATE = ROOT / "scripts" / "antigravity"
 
 
 def main() -> None:
